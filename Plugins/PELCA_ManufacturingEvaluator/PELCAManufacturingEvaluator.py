@@ -229,7 +229,7 @@ factors_global = [
     8.19e5,
 ]
 
-# Planetary Boundaries Factor 2023: (Sala, S.; Crenna, E.; Secchi, M.; Sanyé-Mengual, E. Environmental Sustainability of European Production and Consumption Assessed against Planetary Boundaries. Journal of Environmental Management 2020, 269, 110686. https://doi.org/10.1016/j.jenvman.2020.110686.)
+# EF Results 2023 (Table A60): (Caldeira, C.; Garmendia Aguirre, I.; Tosches, D.; Mancini, L.; Abbate, E.; Farcal, R.; Lipsa, D.; Rasmussen, K.; Rauscher, H.; Riego Sintes, J.; Sala, S. Safe and Sustainable by Design Chemicals and Materials – Application of the SSbD Framework to Case Studies; JRC131878; Publications Office of the European Union: Luxembourg, 2023. https://doi.org/10.2760/329423.)
 factors_planet_bound = [
     6.81e12,
     5.39e8,
@@ -246,7 +246,7 @@ factors_planet_bound = [
     1.82e14,
     2.19e8,
     2.24e14,
-    1.27e13,
+    5.21e15,
 ]
 
 # Weighting Factors PEF 2023: (Sala S., Cerutti A.K., Pant R., Development of a weighting approach for the Environmental Footprint, Publications Office of the European Union, Luxembourg, 2018, ISBN 978-92-7968042-7, EUR 28562, doi:10.2760/945290)
