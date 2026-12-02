@@ -166,8 +166,7 @@ class FailureConfig:
     """Weibull failure parameters for early, random, and wearout failure modes.
 
     All six parameter arrays have shape ``(nb_ru, nb_profiles)``.
-    The simulation engine builds one CDF per profile and combines them as a
-    probability-weighted average to form the effective failure CDF.
+    Each Monte Carlo iteration uses the CDFs of its assigned profile.
     """
 
     early_enabled: bool

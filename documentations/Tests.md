@@ -90,6 +90,10 @@ Synthetic data only — no Excel file required.
 | `test_simulation_output_shapes` | All result array shapes match `(usage_time, MC_ITERATIONS, …)` |
 | `test_env_total_is_nondecreasing` | `env.total` never decreases along the time axis |
 | `test_eco_fields_are_non_negative` | All `EconomicResult` cost arrays contain only non-negative values |
+| `test_build_weibull_cdfs_retains_each_profile` | Each profile uses its own Weibull parameters and disabled modes remain zero |
+| `test_faults_follow_assigned_profile_after_replacement` | Fault timing and type follow the assigned profile, including after replacement |
+| `test_weibull_summary_weights_composite_curves_by_profile` | RU and system CDFs are combined within each profile before weighting |
+| `test_identical_profiles_match_single_profile` | Identical parameters preserve single-profile fault and CDF results |
 
 ---
 

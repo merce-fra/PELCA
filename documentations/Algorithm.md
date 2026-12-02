@@ -141,7 +141,7 @@ Thus, the environmental, economic, and downtime impacts of the RUs associated wi
 
 After having been replaced in the frame of a curative maintenance operation : 
 - The age of the RUs that have been replaced is reset to 0 ; 
-- All replaced RUs are submitted to new random pulls allowing to generate new fault time _[ti*]_, fault type _[di*]_, and replacement ratios _[ri,j*]_ vectors.
+- All replaced RUs, including those replaced because another RU failed, receive new fault time _[ti*]_ and fault type _[di*]_ draws. The replacement ratios _[ri,j*]_ are also redrawn.
 
 After the curative maintenance step of the time loop, the impacts (environmental and economic) of the use phase of the system are calculated, based on the activities listed in the '_Inventory - Use_' sheet, on the use cost information from the '_Cost - Price_' sheet, and on the annual usage time indicated in the 'LCIC' sheet of the input Excel file, respectively.
 
@@ -194,13 +194,15 @@ This procedure is illustrated in Figure 6.
     <br> Fig. 6 : PELCA fault generation methodology
 </p>
 
-Initially, the Weibull Cumulative Distribution Function (WCDF) _Fi_ of each _RUi_ representing the probability of occurrence of early, random and wear-out faults are determined based on the σ and β Weibull fault parameters indicated by the user in the _'LCIC_' sheet of the input Excel file. 
+Initially, the Weibull Cumulative Distribution Functions (WCDF) for each _RUi_ and fault type are determined from the σ and β parameters in the _'Faults'_ sheet for each mission profile. Each Monte Carlo iteration uses the distributions of its assigned profile for both fault occurrence and fault type, including after replacement.
 Once the CDF _Fi_ of _RUi_ is established, a random number _X_ is pulled between 0 and 1 according to a uniform distribution. 
 If the condition _Fi (t −1)_ < _X_ ≤ _Fi (t)_ is satisfied, the time step t is considered to be a fault time for _RUi_, denoted as _ti*_. 
 A second random number _Y_ is pulled to determine the fault type (i.e. early, random or wear-out) _di*_, based on the probabilities associated with each fault type at the time of the fault.
 
 This algorithm allows for determining, for each RU, both the time at which a fault occurs (_ti*_) and the type of fault that occurs (_di*_). 
 This enables the generation of two vectors, _t*_ and _d*_, of size _m_, representing the occurrence times and fault types for each RU, respectively.
+
+The deterministic CDF graph shows one curve per RU and one for the system. Each curve is calculated separately for each mission profile and then averaged using the declared mission profile proportions. For the system curve, the RUs are combined within each profile before averaging, since all RUs share the profile assigned to an iteration.
 
 ## Curative Maintenance: replacement matrix (RM) & impacts quantification
 PELCA allows modelling the ability of a system composed of several RUs to diagnostic a fault and to be repaired based in this diagnosis (curative maintenance) through the replacement matrix (RM).

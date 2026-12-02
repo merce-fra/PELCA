@@ -226,14 +226,14 @@ def export_use_summary(
     )
 
     # use_mean shape: (nb_ei, nb_ru) — MC-averaged, end of service life
-    use_mean = env_result.use[-1, :, :]
+    use_mean = env_result.use[-1, :, :, :].mean(axis=0)
 
     # Add one column per RU activity with its per-method impact
     for idx_activity, activity in enumerate(config.lca.activity_names.use):
         df[activity] = use_mean[:, idx_activity]
 
     # Build economic row: MC-averaged cumulative cost per RU at last time step
-    eco_use_mean = eco_result.use[-1]  # (nb_activity_use,)
+    eco_use_mean = eco_result.use[-1].mean(axis=0)  # (nb_activity_use,)
 
     eco_row: dict[str, object] = {
         "Method": "ECO",

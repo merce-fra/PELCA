@@ -208,11 +208,15 @@ def _make_env_result() -> EnvironmentalResult:
     use_base = np.arange(NB_EI * NB_ACT_USE, dtype=float).reshape(NB_EI, NB_ACT_USE) + 10.0
     use_time = np.outer(t, np.ones(NB_EI * NB_ACT_USE)).reshape((_USAGE_TIME, NB_EI, NB_ACT_USE))
     use_varied = use_time * use_base[np.newaxis, :, :]
+    use_per_mc = np.broadcast_to(
+        use_varied[:, np.newaxis, :, :],
+        (_USAGE_TIME, MC_ITERATIONS, NB_EI, NB_ACT_USE),
+    ).copy()
     eol_base = np.arange(NB_EI * NB_ACT_EOL, dtype=float).reshape(NB_EI, NB_ACT_EOL) * 0.1 + 100.0
     return EnvironmentalResult(
         total=total,
         manufacturing=manu_base,
-        use=use_varied,
+        use=use_per_mc,
         preventive_maintenance=np.zeros((_USAGE_TIME, MC_ITERATIONS, NB_EI, NB_ACT_PM)),
         modernization=np.zeros((_USAGE_TIME, MC_ITERATIONS, NB_EI, NB_ACT_PM)),
         curative_maintenance=np.zeros((_USAGE_TIME, MC_ITERATIONS, NB_EI, NB_ACT_CM)),
@@ -231,8 +235,15 @@ def _make_eco_result() -> EconomicResult:
     return EconomicResult(
         total=total,
         manufacturing=np.arange(NB_ACT_MANU, dtype=float) + 200.0,
-        use=np.arange(_USAGE_TIME * NB_ACT_USE, dtype=float).reshape(_USAGE_TIME, NB_ACT_USE) * 0.01
-        + 0.1,
+        use=np.broadcast_to(
+            (
+                np.arange(_USAGE_TIME * NB_ACT_USE, dtype=float)
+                .reshape(_USAGE_TIME, NB_ACT_USE)
+                * 0.01
+                + 0.1
+            )[:, np.newaxis, :],
+            (_USAGE_TIME, MC_ITERATIONS, NB_ACT_USE),
+        ).copy(),
         preventive_maintenance=np.zeros((_USAGE_TIME, MC_ITERATIONS, NB_ACT_PM)),
         modernization=np.zeros((_USAGE_TIME, MC_ITERATIONS, NB_ACT_PM)),
         curative_maintenance=np.zeros((_USAGE_TIME, MC_ITERATIONS, NB_ACT_CM)),

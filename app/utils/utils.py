@@ -60,8 +60,8 @@ def build_phase_totals(
     # Sum manufacturing impacts over RUs → (nb_ei,).
     manu_env = lca.manufacturing.sum(axis=1)
 
-    # Sum use-phase impacts over activities at t_last → (nb_ei,).
-    use_env = env.use[-1, :, :].sum(axis=-1)
+    # MC-average use-phase impacts over activities at t_last → (nb_ei,).
+    use_env = env.use[-1].mean(axis=0).sum(axis=-1)
 
     # MC-average planned maintenance over RUs at -1 → (nb_ei,).
     prev_maint_env = np.mean(env.planned_maintenance[-1, :, :, :], axis=0).sum(axis=-1)
@@ -76,7 +76,7 @@ def build_phase_totals(
     manu_total = np.append(manu_env, [0.0, float(eco.manufacturing.sum())])
 
     # Use phase: no downtime contribution.
-    use_total = np.append(use_env, [0.0, float(eco.use[-1].sum())])
+    use_total = np.append(use_env, [0.0, float(eco.use[-1].mean(axis=0).sum())])
 
     # Curative maintenance: downtime from curative events.
     cur_maint_total = np.append(

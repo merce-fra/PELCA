@@ -460,8 +460,8 @@ class PlotBuilder:
 
     def _plot_use(self) -> go.Figure:
         """Normalised stacked bar chart of use-phase EI per RU."""
-        use_np = self._env.use[-1, :, :]
-        use_cost = self._eco.use[-1]  # (nb_activity_use,)
+        use_np = self._env.use[-1].mean(axis=0)
+        use_cost = self._eco.use[-1].mean(axis=0)  # (nb_activity_use,)
 
         total_impact = np.vstack([use_np, use_cost])
         total_norm = np.apply_along_axis(_normalize_array_costs, axis=1, arr=total_impact)
@@ -1258,7 +1258,7 @@ class PlotBuilder:
             # Manufacturing is constant (punctual); use grows cumulatively.
             manu_val = float(self._eco.manufacturing.sum())
             manu_vals = np.insert(np.full(usage_time + 1, manu_val), 0, 0.0)
-            use_base = self._eco.use.sum(axis=-1)  # (usage_time,) cumulative use summed over RUs
+            use_base = self._eco.use.sum(axis=-1).mean(axis=1)
             use_at_eol = float(use_base[-1])
             use_vals = np.insert(np.append(use_base, use_at_eol), 0, 0.0)
             total_vals = np.insert(self._eco.total[:, 0], 0, 0.0)
