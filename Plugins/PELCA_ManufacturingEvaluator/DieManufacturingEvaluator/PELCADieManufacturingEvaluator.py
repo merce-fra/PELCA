@@ -20,6 +20,7 @@ from brightway2 import projects, methods, bw2setup
 
 # Indicate name of device under test (DUT) #
 DUT = "IGBT die"
+# DUT = "DIODE die"
 
 # Select impact assessment method / PEF: Product Environmental Footprint / CED : Cumulative Energy Demand #
 type_method = "PEF"
@@ -27,7 +28,8 @@ type_method = "PEF"
 
 # Indicate path and name of the manufacturing inventory Excel file #
 path_ex = r"C:\Users\Username\Filepath"
-name_ex = "IGBTManufacturingEvaluator_v2.0.0_Inventory.xlsx"
+name_ex = "Inventory_IGBTManufacturingEvaluator_v1.0.0.xlsx"
+# name_ex = "Inventory_DIODEManufacturingEvaluator_v1.0.0.xlsx"
 
 # Indicate version of the Ecoinvent database and path to the Ecoinvent datasets #
 # Mind that the ecoinvent file must be unzipped; then path to the datasets subfolder #
@@ -36,15 +38,18 @@ path_datasetEcoinvent = r"C:\Users\Username\Filepath"
 
 # Indicate a name of the associated Brightway project #
 proj_name = "IGBT Manufacturing"
+# proj_name = "DIODE Manufacturing"
 
 # Indicate the name of the database as it appears in the manufacturing inventory Excel file (sheet 'SUMMARY_LCI', cell B1)
 db_name = "IGBT LCI dtb"
+# db_name = "DIODE LCI dtb"
 
 simulation = "Analysis"
 
 # Indicate paths and name of the result files #
 path_result = path_ex
-filename_result = "IGBTManufacturingEvaluator_v2.0.0_Impacts.xlsx"
+filename_result = "Impacts_IGBTManufacturingEvaluator_v1.0.0.xlsx"
+# filename_result = "Impacts_DIODEManufacturingEvaluator_v1.0.0.xlsx"
 
 # _______________________________________________________________________#
 # Open project #

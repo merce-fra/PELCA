@@ -25,9 +25,10 @@ from app.gui.launch.run_panel import RunPanel
 class MainWindow(QMainWindow):
     """Main application window."""
 
-    def __init__(self, version: str) -> None:
+    def __init__(self, version: str, *, developer_mode: bool = False) -> None:
         super().__init__()
         self.version = version
+        self.developer_mode = developer_mode
         self.setWindowTitle("PELCA")
         self.setGeometry(200, 200, 600, 800)
         self.file_path_edit = None  # Initialize the file path edit field
@@ -63,7 +64,7 @@ class MainWindow(QMainWindow):
 
         # Create a horizontal layout for script and form widgets
         self.script_form_layout = QHBoxLayout()
-        self.script_widget = RunPanel(parent=self)
+        self.script_widget = RunPanel(parent=self, developer_mode=self.developer_mode)
         self.script_form_layout.addWidget(self.script_widget)
         self.params = False
         main_layout.addLayout(self.script_form_layout)

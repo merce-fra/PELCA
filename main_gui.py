@@ -4,6 +4,9 @@ Initialises the Qt application, applies the dark Fusion theme, and opens
 ``MainWindow``. Also provides ``reset_streams()`` to restore standard I/O on exit.
 """
 
+# Set to True to show developer controls in the GUI.
+DEVELOPER_MODE = False
+
 import logging
 import sys
 
@@ -15,7 +18,7 @@ from PySide6.QtWidgets import QApplication, QSplashScreen
 # before QApplication is created (required for the splash screen pixmap).
 from app.gui.resources import ressources_rc  # type: ignore # noqa: F401
 
-VERSION = "PELCA V2.0.0"
+VERSION = "PELCA V2.1.0"
 
 _log = logging.getLogger(__name__)
 
@@ -96,7 +99,7 @@ if __name__ == "__main__":
     app.setPalette(dark_palette)
 
     # Create the main window
-    window = MainWindow(VERSION)
+    window = MainWindow(VERSION, developer_mode=DEVELOPER_MODE)
     window.show()
 
     # Dismiss the splash screen now that the main window is visible.

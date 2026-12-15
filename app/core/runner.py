@@ -15,8 +15,16 @@ from typing import Any
 
 from app.core.config import PelcaConfig
 from app.core.lca import LcaResult, lca_generator
-from app.core.simulation import run_simulation
-from app.io.export import export_config, export_lcic_summary
+from app.core.resources import output_resource
+from app.core.simulation import SimulationResult, run_simulation
+from app.io.export import (
+    export_config,
+    export_html,
+    export_lcic_summary,
+    export_numpy,
+    export_png,
+    export_svg,
+)
 from app.io.lca_io import export_lca_result, read_lca_output
 from app.io.plots import PlotBuilder
 from app.io.reader import ExcelInputReader
@@ -42,6 +50,42 @@ class PelcaRunner:
         self.input_path: str = input_path
         self.run_lca: bool = run_lca
 
+    def prepare(self) -> tuple[PelcaConfig, LcaResult]:
+        """Read the workbook and compute (or load) LCA; no simulation yet."""
+        logger.info("Processing file: %s", self.input_path)
+        config = ExcelInputReader.from_excel(path=Path(self.input_path))
+        # Runs of the same workbook share their results folder: reads and writes
+        # take turns there, the calculations themselves stay parallel.
+        if self.run_lca:
+            lca_result = lca_generator(Path(self.input_path), config)
+            with output_resource(config.output.lca_dir):
+                export_lca_result(lca_result, config)
+        else:
+            with output_resource(config.output.lca_dir):
+                lca_result = read_lca_output(path=config.output.lca_file, config=config)
+        return config, lca_result
+
+    @staticmethod
+    def simulate(config: PelcaConfig, lca_result: LcaResult) -> SimulationResult:
+        """Run only the Monte Carlo simulation."""
+        return run_simulation(lca_result, config)
+
+    @staticmethod
+    def finish(
+        config: PelcaConfig, lca_result: LcaResult, simulation_result: SimulationResult
+    ) -> dict[str, Any]:
+        """Write summaries and build figures, shared by direct and queued runs."""
+        with output_resource(config.output.lca_dir):
+            export_lcic_summary(simulation_result, lca_result, config)
+            export_config(config, config.output.lca_dir)
+        figs = PlotBuilder(config, lca_result, simulation_result).run(show=False)
+        return {
+            "plots": figs,
+            "env_result": simulation_result.environmental,
+            "eco_result": simulation_result.economic,
+            "config": config,
+        }
+
     def run(self) -> dict[str, Any]:
         """Execute the pipeline and return results.
 
@@ -53,35 +97,28 @@ class PelcaRunner:
             - ``eco_result``: :class:`~app.core.simulation.EconomicResult`.
             - ``config``: :class:`~app.core.config.PelcaConfig`.
         """
-        logger.info("Processing file: %s", self.input_path)
+        config, lca_result = self.prepare()
+        return self.finish(config, lca_result, self.simulate(config, lca_result))
 
-        # -- Read config from Excel -------------------------------------------
-        pelca_config: PelcaConfig = ExcelInputReader.from_excel(path=Path(self.input_path))
 
-        # -- Run or load LCA --------------------------------------------------
-        lca_result: LcaResult
-        if self.run_lca:
-            lca_result = lca_generator(Path(self.input_path), pelca_config)
-            # Persist LCA results so a subsequent --lcic-only run can load them
-            export_lca_result(lca_result, pelca_config)
-        else:
-            lca_result = read_lca_output(
-                path=Path(pelca_config.output.lca_file),
-                config=pelca_config,
-            )
-
-        # -- Run LCIC simulation -----------------------------------------
-        simulation_result = run_simulation(lca_result, pelca_config)
-        export_lcic_summary(simulation_result, lca_result, pelca_config)
-        export_config(pelca_config, pelca_config.output.lca_dir)
-
-        # -- Build Plotly figures ---------------------------------------------
-        plot_builder = PlotBuilder(pelca_config, lca_result, simulation_result)
-        figs = plot_builder.run(show=False)
-
-        return {
-            "plots": figs,
-            "env_result": simulation_result.environmental,
-            "eco_result": simulation_result.economic,
-            "config": pelca_config,
-        }
+def export_run_result(result: dict[str, Any]) -> list[str]:
+    """Export headless figures/arrays; return non-fatal figure export warnings."""
+    config = result["config"]
+    env = result["env_result"]
+    warnings = []
+    for entry in result["plots"]:
+        try:
+            export_html(entry["plot"], entry["title"], config.output.plot_dir)
+            export_png(entry["plot"], entry["title"], config.output.plot_dir)
+            export_svg(entry["plot"], entry["title"], config.output.plot_dir)
+        except Exception as exc:
+            message = f"Failed to export figure {entry['title']!r}: {exc}"
+            logger.warning(message)
+            warnings.append(message)
+    for name, array in (
+        ("Impact_total", env.total), ("Impact_manu", env.manufacturing),
+        ("Impact_use", env.use), ("fault_cause", env.fault_cause), ("RU_age", env.ru_age),
+    ):
+        export_numpy(name, array, config.output.numpy_dir)
+    logger.info("Done. Results in %s", config.output.lca_dir)
+    return warnings

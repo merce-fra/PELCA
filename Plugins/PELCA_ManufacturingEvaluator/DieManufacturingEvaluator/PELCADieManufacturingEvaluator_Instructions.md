@@ -1,20 +1,21 @@
-# How to use the **PELCA Manufacturing Evaluator** tools ?
+# How to use the **PELCA Die Manufacturing Evaluator** tools ?
 
 ## Introduction
 
-Complementary to the PELCA software, which allows to simulate the environmental and economic impacts of power electronic (PE) systems throughout their life cycle, the PELCA Manufacturing Evaluator tools allow to compute the environmental impacts of the manufacturing phase of different semiconductor power devices, which are know to represent a significant share of the manufacturing impacts of PE systems ([Baudais et al., 2024](https://doi.org/10.3390/en16052192)).
+Complementary to the PELCA software, which allows to simulate the environmental and economic impacts of power electronic (PE) systems throughout their life cycle, the PELCA Manufacturing Evaluator tools allow to compute the environmental impacts of the manufacturing phase of different semiconductor power dice, which are know to represent a significant share of the manufacturing impacts of PE systems ([Baudais et al., 2024](https://doi.org/10.3390/en16052192)).
 
 <p align="center">
     <img src="/documentations/images/PELCAManufacturingEvaluator/Figure1.svg" width="900"/>
-    <br> Fig. 1: Overview of the PELCA Manufacturing Evaluator impact assessment tools
+    <br> Fig. 1: Overview of the PELCA Die Manufacturing Evaluator impact assessment tools
 </p>
 
-Once computed, the manufacturing impacts of the semiconductor power devices can then be reinjected into the PELCA tool (through the '_LCA Output_' Excel file) to account for more accurate manufacturing impact assessment of PE systems.
+Once computed, the manufacturing impacts of the semiconductor power dice can then be reinjected into the PELCA tool (through the associated '_LCA Output_' Excel file) to account for more accurate manufacturing impact assessment of PE systems.
 
-The PELCA Manufacturing Evaluator tools address the following types of power semiconductors:
-- Silicon-based insulated gate bipolar transistor (IGBT).
+The PELCA Die Manufacturing Evaluator tools address the following types of power semiconductors:
+- Silicon-based insulated gate bipolar transistor (IGBT);
+- Silicon-based power diode.
 
-An open-source publication detailing the PELCA Manufacturing Evaluator tool is available online to get more acquainted with its structure and underlying impact assessment methodology ([Guillemet et al., 2026](https://doi.org/10.3390/su18052663))
+An open-source publication detailing the PELCA IGBT Manufacturing Evaluator tool is available online to get more acquainted with its structure and underlying impact assessment methodology ([Guillemet et al., 2026](https://doi.org/10.3390/su18052663))
 
 # Table of Contents
 
@@ -29,17 +30,17 @@ An open-source publication detailing the PELCA Manufacturing Evaluator tool is a
 
 ## Manufacturing model
 
-The PELCA Manufacturing Evaluator tools are based on a cradle-to-gate life cycle inventory (LCI) approach which includes:
+The PELCA Die Manufacturing Evaluator tools are based on a cradle-to-gate life cycle inventory (LCI) approach which includes:
 - The production of the raw wafers used as substrates (dark blue box in Fig. 2), considered as an activity external to the wafer fab;
 - The wafer process steps carried out to produce the power devices onto the wafers (orange box in Fig. 2);
 - The cleanroom facilities & infrastructures operating to run the different utilities and maintain the production environment (light green box in Fig. 2).
 
 <p align="center">
     <img src="/documentations/images/PELCAManufacturingEvaluator/Figure2.svg" width="700"/>
-    <br> Fig. 2: System boundaries of the PELCA Manufacturing Evaluator tools, including the production of raw wafer substrates (dark blue), wafer process steps (orange), and cleanroom facilities and infrastructures (light green)
+    <br> Fig. 2: System boundaries of the PELCA Die Manufacturing Evaluator tools, including the production of raw wafer substrates (dark blue), wafer process steps (orange), and cleanroom facilities and infrastructures (light green)
 </p>
 
-For illustration purposes, Fig. 3 provides a schematic view of the device on which is based the PELCA Manufacturing Evaluator tool dedicated to silicon IGBT power transistors. 
+For illustration purposes, Fig. 3 provides a schematic view of the device on which is based the PELCA IGBT Manufacturing Evaluator tool dedicated to silicon IGBT power transistors. 
 The device is a silicon-based vertical trench field-stop ultrathin IGBT power device, with voltage and current ratings of 750 V and 270 A, respectively:
 
 <p align="center">

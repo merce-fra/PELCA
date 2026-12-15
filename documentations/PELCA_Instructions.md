@@ -6,6 +6,7 @@
 
 ## Table of Contents
 - [Input Excel file](#input-excel-file)
+  - [Inventory sheets](#_inventory_-sheet)
   - [LCA sheet](#_lca_-sheet)
   - [LCIA sheet](#_lcia_-sheet-life-cycle-impact-assessment)
   - [LCIC sheet](#_lcic_-sheet-life-cycle-impact-curve)
@@ -25,9 +26,10 @@
 As outlined in the [README.md](../README.md), PELCA has been developed based on the Python library Brightway2. The input Excel file therefore follows the specific template of the Brightway library for the inventory sections.
 More details on the Brightway library are available in the dedicated online documentation (https://docs.brightway.dev/en/latest/index.html).
 
-Several input Excel files associated with different types of power electronic systems (E-fuse, Power Module & Capacitor) are provided in the [PELCA datasets](../PELCA%20datasets/) folder of the repository for the user to be able to run PELCA with exemplary use cases :
-- ```PELCA_v2.0.0_EFuse.xlsm```
-- ```PELCA_v2.0.0_PowerModuleAndCapacitor.xlsm```
+Several input Excel files associated with different types of power electronic systems (E-fuse, Power Module & Capacitor, Aircraft Power Electronic Converter) are provided in the [PELCA datasets](../PELCA%20datasets/) folder of the repository for the user to be able to run PELCA with exemplary use cases :
+- ```PELCA_v2.1.0_EFuse.xlsm```
+- ```PELCA_v2.1.0_PowerModuleAndCapacitor.xlsm```
+- ```PELCA_v2.1.0_AircraftPEConverter.xlsm```
 
 Note that these input Excel files are in .xlsm format since they embedd macros.
 The user is therefore invited to allow the activation of macros when opening the downloaded Excel files.
@@ -35,7 +37,7 @@ The user is therefore invited to allow the activation of macros when opening the
 The section below explains in details the generic structure of the PELCA input Excel file. 
 Instructions on how to configure it before running PELCA are also available in the installation guide of PELCA ([README](../README.md)).
 
-The version 2.0 of the PELCA software is based on the notion of **'activity'**, which can represent either a part of the system, an energy consumption, a maintenance intervention, or an end of life (EoL) scenario.
+The version 2 of the PELCA software is based on the notion of **'activity'**, which can represent either a part of the system, an energy consumption, a maintenance intervention, or an end of life (EoL) scenario.
 The activities related to maintenance interventions are labelled, in PELCA, as **'Replaceable Units'** (RUs) since they aim at representing parts of the system that can be replaced in the frame of a maintenance operation, either planned or unplanned.
 
 The PELCA input Excel file includes several **'inventory'** sheets, each one composed of different activities :
@@ -47,12 +49,26 @@ The PELCA input Excel file includes several **'inventory'** sheets, each one com
 
 It should be noted that the number of RUs in the '_Inventory - Planned Maint._' and '_Inventory - Cur. Maint._' sheets should always be the same for each RU to be maintainable in a planned or unplanned manner.
 
+Apart from the **'inventory'** sheets, the input Excel file includes different sheets enabling to fine-tune the parameters of the simulation :
+- **'_LCA_'** : Sheet including file paths and project name to be indicated by the user ;
+- **'_LCIA_'** : Impact categories based on which the environmental impacts of the system are assessed ;
+- **'_LCIC_'** : Service life parameters of the system ;
+- **'_Cost - Price_'** : Economic impact parameters ;
+- **'_Downtime_'** : Downtime impact parameters ;
+- **'_Faults_'** : Fault parameters (failure rates) ;
+- **'_Planned Maint._'** : Planned maintenance (calendar) parameters ;
+- **'_Cur. Maint. (replac. matrix)_'** : Curative maintenance parameters.
+
+The subsections below provide details on each of those Excel sheets.
+
 <p align="center">
     <br><img src="./images/PELCA/Figure_1.png" width="1000"/>
-    <br> Fig. 1: View of the different 'Inventory' sheets of the PELCA input Excel file
+    <br> Fig. 1: Overview of the structure of the PELCA v2 input Excel file
 </p>
 
-Each activity is composed of a list of exchange flows (either inputs or outputs) corresponding to existing datasets from the ecoinvent v3.9.1 (cut-off, ecospold02 format) or biosphere3 environmental databases.
+### **'_Inventory_' sheets**:
+
+In PELCA, each activity is composed of a list of elementary flows (either inputs or outputs) corresponding to existing datasets from the ecoinvent v3.9.1 (cut-off, ecospold02 format) or biosphere3 environmental databases.
 Details on how to download and install the ecoinvent database can be found in the installation guide of PELCA ([README](../README.md)).
 
 <p align="center">
@@ -63,8 +79,6 @@ Details on how to download and install the ecoinvent database can be found in th
 In cell B2 of the 'Inventory - Manufacturing' sheet, the user has to indicate the name of the database corresponding to the project.
 This database includes all the exchanges from all the activities listed in the different 'Inventory' sheets of the input Excel file.
 Therefore, the user should note that each activity must have a unique name since Brightway does not accept different activities from a single database sharing the same name.
-
-Complementary to the inventory sheets, the input Excel file also includes the following sheets:
 
 
 ### **'_LCA_' sheet**:
@@ -79,7 +93,7 @@ Sheet in which the user has to modify the red cells before running PELCA (file p
 |------------------------------|--------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | **LCA result path**          | `. or C:\Users\username\filepath`                                        | Path where the _'Results PELCA'_ folder will be created. If the folder doesn’t exist, it will be created automatically. By default, the path is indicated by a single dot in the input Excel file, meaning that the folder will be created in the current PELCA directory. |
 | **Project name (Brightway)** | `inverter`                                                               | Name of the project in Brightway ; note that databases must be reinstalled for each new project.                                                                                                                                                                           |
-| **Inventory name**           | `test_PELCA 2.0`                                                         | Name of the inventory database, corresponding to the name of database provided by the user in cell B2 of the 'Inventory - Manufacturing' sheet.                                                                                                                            |
+| **Inventory name**           | `test_PELCA 2.0`                                                        | Name of the inventory database, corresponding to the name of database provided by the user in cell B2 of the 'Inventory - Manufacturing' sheet.                                                                                                                            |
 | **Database ecoinvent**       | `ecoinvent 3.9.1_cutoff_ecoSpold02`                                      | Name of the Ecoinvent database used in Brightway.                                                                                                                                                                                                                          |
 | **Ecoinvent path**           | `C:\Users\username\Downloads\ecoinvent 3.9.1_cutoff_ecoSpold02\datasets` | Path to the `datasets` folder of the ecoinvent database.                                                                                                                                                                                                                   |
 
@@ -174,7 +188,7 @@ Also, cost / price information relative to manufacturing, use phase, planned mai
 
 
 ### **'_Downtime_' sheet**:
-The version 2.0 of PELCA integrates a new feature in the form of the downtime impact of maintenance operations.
+The version 2.1 of PELCA integrates a new feature in the form of the downtime impact of maintenance operations.
 In the '_Downtime_' sheet of the input Excel file, the user is invited to provide downtimes for all activities associated with curative (unplanned) and planned (preventive maintenance and system modernization) maintenance operations.
 Based on his knowledge of the maintenance operations of the system he simulates, the user is thus able to compute the cumulative downtime impact through the entire system's service life.
 
@@ -231,7 +245,7 @@ The user should note that :
 - If, for a given RUi, both types of planned maintenance have the same calendar, PELCA considers that the modernization intervention is prioritary and the preventive maintenance operation is ignored for this RU ; thus only the impacts of the modernization operation are appended ;
 - If, for a given RUi and a given type of planned maintenance, a number of calendar information strictly higher than 1 but different from the number of mission profiles indicated in the '_LCIC_' sheet is indicated, PELCA will indicate an error.
 
-Therefore, in PELCA 2.0, preventive maintenance and modernization are both considered as '_Planned Maintenance_' operations. 
+Therefore, in PELCA 2, preventive maintenance and modernization are both considered as '_Planned Maintenance_' operations. 
 Those two types of planned maintenance operation share the same list of activities / RUs included in the '_Inventory - Planned Maint._' sheet of the input Excel file, which is aimed to represent the impacts of the different '_Planned Maintenance_' operations.
 Also, for a given RUi, the same economic impact applies to both preventive maintenance and modernization operations (see Fig. 7)).
 However, the user is able to fine tune the respective environmental and economic impacts of preventive maintenance and modernization operations by indicating or not calendar information for each RUi and each type of planned maintenance in the '_Planned Maint._' sheet. 
@@ -279,14 +293,14 @@ When launching the software (by running the **_main_gui.py_** Python script, see
 
 <p align="center">
     <img src="./images/PELCA/Figure_13.png" width="600"/>
-    <br> Fig. 13 : View of the splash screen of PELCA 2.0
+    <br> Fig. 13 : View of the splash screen of PELCA 2
 </p>
 
 Then, the graphical user interface (GUI) below will pop-up:
 
 <p align="center">
     <img src="./images/PELCA/Figure_14.png" width="600"/>
-    <br> Fig. 14 : View of the main graphical user interface (GUI) of PELCA 2.0
+    <br> Fig. 14 : View of the main graphical user interface (GUI) of PELCA 2
 </p>
 
 Click on **‘_Browse_’** to select the PELCA input Excel file of the system to be simulated.
@@ -366,7 +380,7 @@ The data options include : distribution of defects (‘_fault_cause.xlsx_’), m
 - [X] ```Impact_total```
 - [X] ```RU_age```
 
-For this release 2.0 of PELCA, the formating of the output data in Excel format has been optimized.
+For this release 2 of PELCA, the formating of the output data in Excel format has been optimized.
 
 ## Output graphs
 Figure 20 presents in more details the different types of results and graphs that can be generated by PELCA.
@@ -435,8 +449,9 @@ The impacts of the '_Planned Maintenance_', '_Curative Maintenance_', and '_End-
 
 If the user cannot download the ecoinvent database (which requires registration), ready-to-use '_LCA output_' Excel files are provided for the exemplary power electronic systems, containing the LCA impacts assessment results of the two types of exemplary systems :
 
-- ```LCA_v2.0.0_EFuse```
-- ```LCA_v2.0.0_PowerModuleAndCapacitor```
+- ```LCA_v2.1.0_EFuse```
+- ```LCA_v2.1.0_PowerModuleAndCapacitor```
+- ```LCA_v2.1.0_AircraftPEConverter```
 
 Such output Excel files can be used to run PELCA without ecoinvent database registration by clicking the ‘_Run LCIC only_’ button ; it will replace the ‘_LCA output_’ results file that is automatically generated by PELCA when running the full LCA calculation by pressing the ‘_Run LCA + LCIC_’ button.
 For this output Excel file to be taken into account by PELCA when launching a calculation using the ‘_Run LCIC only_’ button, it is necessary that the user first copy-paste the Excel file into a folder named ‘_Results PELCA_’, located at the LCA result path location indicated in the '_LCA_' sheet of the input Excel file (see Fig. 2), and rename it ‘_LCA output_’.

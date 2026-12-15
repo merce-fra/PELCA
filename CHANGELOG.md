@@ -1,5 +1,21 @@
 # Changelog
 
+# Update notes regarding PELCA 2.1
+
+The version 2.1 of the PELCA software includes the following new features compared to the version 2.0 :
+
+- Add a persistent job queue with separate LCA, simulation and export stages, available through "python main_cli.py jobs ..."; a retry restarts from the failed stage only ;
+- Allow several runs at once from the GUI, each with its own results window ; shared locks prevent parallel runs from corrupting LCA and LCIC output files ;
+- Stop deleting the Brightway project before each LCA: ecoinvent is now imported once per project and reused, instead of being imported again at every "Run LCA + LCIC" on Windows and Linux ;
+- Add PELCA PCB Manufacturing Evaluator v1.0.0, and extend the IGBT Manufacturing Evaluator tool to silicon power diodes as PELCA Die Manufacturing Evaluator (IGBT project and result file names by default, diode settings ready to uncomment) ;
+- Add the Aircraft PE Converter dataset and update the E-Fuse and Power Module and Capacitor datasets to v2.1.0 ;
+- Refuse a missing file or a folder before starting a run, and fix figure exports when PELCA is installed in a folder with accents ;
+- Add the "Jobs, Runners and Pipeline" user guide and update README.md, Algorithm.md and PELCA_Instructions.md documentations.
+
+Please refer to [PELCA Instructions](documentations/PELCA_Instructions.md) and [Algorithm](documentations/Algorithm.md) for more details on PELCA 2.1.
+
+---
+
 # Update notes regarding PELCA 2.0
 
 The version 2.0 of the PELCA software includes the following new features compared to the version 1.4 :

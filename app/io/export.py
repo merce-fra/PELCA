@@ -23,6 +23,9 @@ from app.core.simulation import (
     SimulationResult,
 )
 from app.utils.utils import build_phase_totals
+from app.utils.kaleido_paths import fix_kaleido_paths
+
+fix_kaleido_paths()
 
 logger = logging.getLogger(__name__)
 

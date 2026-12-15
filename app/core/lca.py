@@ -9,9 +9,6 @@ No file I/O: the caller (``PelcaRunner``) decides whether to persist the result.
 from __future__ import annotations
 
 import logging
-import os
-import platform
-import shutil
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -21,6 +18,7 @@ import numpy as np
 import pandas as pd
 
 from app.core.config import LcaConfig, LciaConfig, PelcaConfig
+from app.core.resources import brightway_resource
 
 logger = logging.getLogger(__name__)
 
@@ -93,32 +91,6 @@ class LcaResult:
         return self.manufacturing.shape[0]
 
 
-def _get_cache_dirs() -> list[str]:
-    """Return OS-specific cache directories."""
-    system = platform.system()
-    if system == "Windows":
-        return [os.path.join(os.path.expandvars("%USERPROFILE%"), "AppData")]
-    if system == "Darwin":
-        return [os.path.expanduser("~/Library/Caches")]
-    return [os.path.expanduser("~/.cache"), os.path.expanduser("~/.local/share")]
-
-
-def _delete_project_cache(project_name: str) -> None:
-    """Delete brightway cache folders whose name contains *project_name*."""
-    for base_dir in _get_cache_dirs():
-        if not os.path.isdir(base_dir):
-            continue
-        for root, dirs, _ in os.walk(base_dir):
-            for dir_name in dirs:
-                if project_name in dir_name:
-                    folder_path = os.path.join(root, dir_name)
-                    try:
-                        shutil.rmtree(folder_path)
-                        logger.debug("Deleted cache folder: %s", folder_path)
-                    except OSError as exc:
-                        logger.warning("Could not delete cache folder %s: %s", folder_path, exc)
-
-
 def _force_amount_float(data: list[Any], profile_index: int, nb_profiles: int) -> list[Any]:
     """Brightway2 importer strategy that converts '#'-separated amounts to floats.
 
@@ -143,9 +115,15 @@ def _force_amount_float(data: list[Any], profile_index: int, nb_profiles: int) -
 
 def _setup_brightway_project(lca_config: LcaConfig) -> None:
     """Initialise the brightway2 project and import ecoinvent if not already present."""
-    _delete_project_cache(lca_config.project_name)
+    if not lca_config.project_name.strip():
+        raise ValueError("Brightway2 project name must not be empty")
+    # Brightway manages its own cache. Never scan/delete user directories based
+    # on a project-name substring; unrelated data and active jobs can match.
     bw.projects.set_current(lca_config.project_name)
-    bw.bw2setup()
+    # Existing installations can use an ecoinvent-versioned biosphere. Calling
+    # bw2setup there would recreate default methods and fail on duplicate names.
+    if bw.config.biosphere not in bw.databases and "biosphere3" not in bw.databases:
+        bw.bw2setup()
     if lca_config.database not in bw.databases:
         logger.info("Importing ecoinvent database from %s", lca_config.ecoinvent_path)
         importer = bw.SingleOutputEcospold2Importer(
@@ -244,6 +222,12 @@ def _compute_use_weighted_average(
 
 
 def lca_generator(input_path: Path, config: PelcaConfig) -> LcaResult:
+    """Run ACV while holding the lock shared by all PELCA entry points."""
+    with brightway_resource(bw.projects):
+        return _generate_lca(input_path, config)
+
+
+def _generate_lca(input_path: Path, config: PelcaConfig) -> LcaResult:
     """Run brightway2 LCA calculations for all mission profiles and return results.
 
     For the first profile, manufacturing, use, and end-of-life impacts are computed.

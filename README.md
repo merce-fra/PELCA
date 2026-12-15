@@ -20,10 +20,10 @@ ___
 # Latest Versions
 We are pleased to announce the availability of the following versions of PELCA:
 
-- **🚀 New Version (branch main)**: [v2.0](https://github.com/merce-fra/PELCA)
+- **🚀 New Version (branch main)**: [v2.1](https://github.com/merce-fra/PELCA)
 - **Previous Version (branch V1.4)**: [v1.4](https://github.com/merce-fra/PELCA/tree/Release_PELCA_v1.4)
 
-A brief description of the new features of PELCA 2.0 can be found in the [Change Log](CHANGELOG.md).
+A brief description of the new features of PELCA 2.1 can be found in the [Change Log](CHANGELOG.md).
 
 📨 INFORMATION : To stay informed about the release of new features and versions, you can subscribe to the PELCA newsletter using this link: [Newsletter PELCA](https://forms.office.com/e/TFM0s2G8ew)
 
@@ -32,9 +32,9 @@ You can download these versions from the [releases](https://github.com/merce-fra
 ---
 # Software plugins
 
-The version 2.0 of PELCA includes the following complementary plugins:
+The version 2.1 of PELCA includes the following complementary plugins:
 
-- [PELCA Manufacturing Evaluator v1.0.0](Plugins/PELCA_ManufacturingEvaluator/PELCAManufacturingEvaluator_Instructions.md), allowing to assess the manufacturing environmental impacts of power electronics semiconductors ;
+- [PELCA Manufacturing Evaluator v1.0.0](Plugins/PELCA_ManufacturingEvaluator/), allowing to assess the manufacturing environmental impacts of power electronics components ;
 - [PELCA Reliability Evaluator v1.0.0](Plugins/PELCA_ReliabilityEvaluator/README.md), allowing to assess the failure rates of power electronics subparts.
 
 Please refer to the associated documentations for more details on the purpose of these plugins and on how to use them.
@@ -92,6 +92,7 @@ The tool was developed using the Python library Brightway2.
       - [Windows](#execution-windows-cli-mode)
       - [Linux](#execution-linux--macos-cli-mode)
       - [Mac](#execution-linux--macos-cli-mode)
+   5. [Jobs, Runners and Pipeline](#jobs-runners-and-pipeline)
 - [Example datasets](PELCA%20datasets/)
 - [Explanation of the Algorithm](documentations/Algorithm.md)
 - [Contribution](#contribution)
@@ -206,16 +207,16 @@ To assess the environmental impact, the **Ecoinvent** database is used. You need
 ### Configuring the Excel File
 Before running the application, you **must configure the paths for data and output**. Refer to the example Excel file:
 
-📂 **Reference file**: `PELCA datasets/E-Fuse/PELCA_v2.0.0_Efuse.xlsm`
+📂 **Reference file**: `PELCA datasets/E-Fuse/PELCA_v2.1.0_Efuse.xlsm`
 📑 **Sheet**: `LCA`
 
 The following details must be specified in the Excel sheet:
 
-| Parameter | Example | Description |
-|-----------|---------|-------------|
+| Parameter | Example   | Description |
+|-----------|-----------|-------------|
 | **LCA result path** | `. or C:\Users\username\filepath` | Path where the _'Results PELCA'_ folder will be created. If the folder doesn’t exist, it will be created automatically. By default, the path is indicated by a single dot in the input Excel file, meaning that the folder will be created in the current PELCA directory. |
 | **Project name (Brightway)** | `inverter` | Name of the project in Brightway. Databases must be reinstalled for each new project. |
-| **Inventory name** | `test_PELCA 2.0` | Name of the inventory database, corresponding to the name of database provided by the user in cell B2 of the 'Inventory - Manufacturing' sheet. |
+| **Inventory name** | `test_PELCA 2.1` | Name of the inventory database, corresponding to the name of database provided by the user in cell B2 of the 'Inventory - Manufacturing' sheet. |
 | **Database ecoinvent** | `ecoinvent 3.9.1_cutoff_ecoSpold02` | Name of the Ecoinvent database used in Brightway. |
 | **Ecoinvent path** | `C:\Users\username\Downloads\ecoinvent 3.9.1_cutoff_ecoSpold02\datasets` | Path to the `datasets` folder of the Ecoinvent database. |
 
@@ -282,6 +283,63 @@ python main_cli.py -i "path/to/input.xlsx" -v
 ```
 
 **Options (quick reference):** `-i/--input` (required), `-t/--lcic-only`, `-v/--verbose`, `-h/--help`. Outputs are saved in the `LCA result path` defined in your Excel file.
+
+## Jobs, Runners and Pipeline
+
+PELCA can run several calculations at the same time, from the application or from
+the terminal. Each calculation goes through three steps: **LCA**, **LCIC
+simulation**, then **export** of the results and figures. If several LCAs are
+launched together, PELCA runs them one after the other automatically; the other
+steps can run side by side.
+
+### Launch several calculations from the application
+
+1. Select your Excel input file with **Browse**.
+2. Click **Run LCA + LCIC** or **Run LCIC only**.
+3. Click again, with the same file or another one, as many times as needed: the
+   buttons stay available while calculations are running.
+
+Each calculation has a number shown in the console (`[Run 1]`, `[Run 2]`, …) and
+opens its own results window when it finishes. If one calculation fails, the
+others continue.
+
+### Use the job queue from the terminal
+
+The job queue lets you submit calculations that are processed in order, for
+example on a calculation server.
+
+```bash
+# 1. In a first terminal, start the runner that processes the calculations
+python main_cli.py jobs work
+
+# 2. In another terminal, submit calculations
+python main_cli.py jobs submit -i "path/to/input.xlsx"         # LCA + LCIC
+python main_cli.py jobs submit -i "path/to/input.xlsx" -t      # LCIC only
+python main_cli.py jobs submit -i "path/to/input.xlsx" --wait  # submit and follow it
+
+# 3. Follow the calculations
+python main_cli.py jobs status       # list of calculations
+python main_cli.py jobs status 12    # details of calculation 12
+```
+
+| Command | What it does |
+| --- | --- |
+| `jobs cancel 12` | Cancels calculation 12 (a running step finishes first). |
+| `jobs retry 12` | Restarts a failed or cancelled calculation from the step that stopped. |
+| `jobs delete 12` | Removes a finished calculation from the list (results are kept). |
+| `jobs health` | Checks that the runner is working. |
+| `jobs clean` | Shows old internal data that can be removed; add `--apply` to remove it. |
+
+By default, `jobs work` runs one simulation at a time; use `--simulations 2` (or
+more) to run several in parallel. Results are saved in the `LCA result path`
+defined in your Excel file, as for a normal run. Run
+`python main_cli.py jobs <command> --help` to see all options.
+
+In developer mode (`DEVELOPER_MODE = True` in `main_gui.py`), a **Job status /
+queue** button below the console opens a window that follows the calculations of
+the session: those started with the Run buttons (`Run 1`, `Run 2`, … with their
+current step) and those submitted to the queue from this window. It only shows the
+calculations started since the application was opened.
 
 
 ## Contribution

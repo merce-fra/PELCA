@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
+import warnings
 
 import numpy as np
 import pandas as pd
@@ -23,6 +24,13 @@ from app.core.config import (
 )
 
 logger = logging.getLogger(__name__)
+
+# PELCA workbooks use Excel drop-down lists, which openpyxl cannot read: it only
+# warns that it ignores them, and the cell values are read normally.
+warnings.filterwarnings(
+    "ignore", message="Data Validation extension is not supported", category=UserWarning,
+    module="openpyxl",
+)
 
 
 def _get(df: pd.DataFrame, label: str, col: int = 1) -> int | float | str | bool:

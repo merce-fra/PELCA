@@ -60,6 +60,48 @@ life with Monte Carlo sampling), and `run_simulation()` which produces both from
 exports → `PlotBuilder.run()`. Returns a dict with `plots`, `env_result`, `eco_result`,
 `config`. No Qt — shared by CLI and GUI.
 
+The same pipeline also exposes `prepare()`, `simulate()`, and `finish()` so that
+queued requests can execute each stage independently. `run()` composes those
+methods for existing direct CLI and GUI calls. `export_run_result()` shares the
+headless figure and NumPy exports between direct and queued execution.
+
+### `app/jobs/`
+
+`JobStore` (`store.py`) persists individual requests and their stage history in
+SQLite. Transactions assign FIFO positions and claim stage slots atomically.
+`Scheduler` (`scheduler.py`) dispatches one LCA, a configurable number of
+simulations, and one export in separate processes. It enforces stage timeouts and
+detects terminated workers. A process lock permits one dispatcher per queue.
+
+`app/core/resources.py` also serializes the ACV engine itself using a process
+lock in the shared Brightway data directory. Direct GUI/CLI calls and independent
+queues therefore respect the same resource boundary.
+
+`worker.py` runs one stage and publishes an atomic internal checkpoint before
+advancing the request. The next stage loads that checkpoint without rereading
+the input workbook. A durable completion receipt reconciles a finished stage after
+a temporary database outage. Stages interrupted before publication require an
+explicit retry. Infrastructure failures and low disk space pause dispatch;
+local worker deadlines remain supervised while SQLite is unavailable.
+
+`health.py` provides a database-independent heartbeat check. `logs.py` bounds
+Python log output, and `maintenance.py` performs explicit offline retention of
+internal job data. Active-state queries and paginated status views avoid loading
+the entire historical queue on every dispatch cycle.
+
+`cli.py` provides `main_cli.py jobs submit/status/work/wait/cancel/retry/health/clean` without
+importing Qt or the computation engine for status and submission commands.
+
+`app/gui/launch/jobs_dialog.py` submits individual requests to the same queue and
+displays them with automatic refresh, cancellation, and retry controls. It also
+lists the runs started with the Run buttons, with their current step (reported by
+`RunnerThread.stage`). It only shows the current application session (kept in
+memory), never previous sessions. The main launch
+panel opens it through a discreet **Job status / queue** button below the console,
+visible only when `DEVELOPER_MODE` is enabled in `main_gui.py`.
+
+See the [README](../README.md) for configuration, and `python main_cli.py jobs <command> --help` for server limits.
+
 ### `app/io/reader.py`
 
 `ExcelInputReader.from_excel()` opens the input file once with `pd.ExcelFile`, parses all

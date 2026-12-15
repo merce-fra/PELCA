@@ -35,6 +35,7 @@ class RunnerThread(QThread):
     finished = Signal(dict)
     error = Signal(str)
     progress = Signal(str)
+    stage = Signal(str)
 
     def __init__(self, input_path: str, run_lca: bool = False) -> None:
         super().__init__()
@@ -45,7 +46,14 @@ class RunnerThread(QThread):
         """Execute the pipeline and emit results or an error."""
         try:
             self.progress.emit("Starting pipeline…")
-            result: dict[str, Any] = PelcaRunner(self._input_path, run_lca=self._run_lca).run()
+            # Same steps as PelcaRunner.run(), announced so the GUI can show them.
+            runner = PelcaRunner(self._input_path, run_lca=self._run_lca)
+            self.stage.emit("lca")
+            config, lca_result = runner.prepare()
+            self.stage.emit("simulation")
+            simulation_result = runner.simulate(config, lca_result)
+            self.stage.emit("export")
+            result: dict[str, Any] = runner.finish(config, lca_result, simulation_result)
             logger.info("Pipeline completed: %d figures produced", len(result.get("plots", [])))
             self.finished.emit(result)
         except FileNotFoundError as exc:

@@ -10,6 +10,9 @@ Usage:
     python main_cli.py -i "PELCA datasets/E-Fuse/PELCA_v2.0.0_Efuse.xlsm"
     python main_cli.py -i mydata.xlsx --lcic-only
     python main_cli.py -i mydata.xlsx -v
+    python main_cli.py jobs submit -i mydata.xlsx
+    python main_cli.py jobs work
+    python main_cli.py jobs status
 
 Exit codes:
     0  success
@@ -24,10 +27,6 @@ import logging
 import sys
 from pathlib import Path
 
-from app.core.runner import PelcaRunner
-from app.core.simulation import EnvironmentalResult
-from app.io.export import export_html, export_numpy, export_png, export_svg
-
 logger = logging.getLogger(__name__)
 
 
@@ -37,7 +36,8 @@ def _parse_args(argv: list[str]) -> argparse.Namespace:
     p = argparse.ArgumentParser(
         description=(
             "Run PELCA headlessly (no GUI). Default: full LCA + LCIC. "
-            "Use --lcic-only to skip LCA when LCA outputs already exist."
+            "Use --lcic-only to skip LCA when LCA outputs already exist. "
+            "For the shared queue, use: main_cli.py jobs --help."
         ),
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
@@ -72,7 +72,14 @@ def main(argv: list[str] | None = None) -> int:
     Returns:
         0 on success, 2 for bad arguments or missing file, 3 for pipeline errors.
     """
-    args = _parse_args(list(argv) if argv is not None else sys.argv[1:])
+    arguments = list(argv) if argv is not None else sys.argv[1:]
+    if arguments and arguments[0] == "jobs":
+        from app.jobs.cli import main as jobs_main
+        return jobs_main(arguments[1:])
+
+    args = _parse_args(arguments)
+    from app.core.resources import output_resource
+    from app.core.runner import PelcaRunner, export_run_result
 
     logging.basicConfig(
         level=logging.DEBUG if args.verbose else logging.INFO,
@@ -97,32 +104,13 @@ def main(argv: list[str] | None = None) -> int:
         logger.exception("Pipeline failed: %s", exc)
         return 3
 
-    plots: list[dict] = result["plots"]
-    env_result: EnvironmentalResult = result["env_result"]
-    config = result["config"]
+    try:
+        with output_resource(result["config"].output.lca_dir):
+            export_run_result(result)
+    except Exception as exc:
+        logger.exception("Export failed: %s", exc)
+        return 3
 
-    plot_dir = config.output.plot_dir
-    numpy_dir = config.output.numpy_dir
-
-    logger.info("Exporting %d figures to %s", len(plots), plot_dir)
-    for entry in plots:
-        fig = entry["plot"]
-        title = entry["title"]
-        try:
-            export_html(fig, title, plot_dir)
-            export_png(fig, title, plot_dir)
-            export_svg(fig, title, plot_dir)
-        except Exception as exc:
-            logger.warning("Failed to export figure %r: %s", title, exc)
-
-    logger.info("Exporting numpy arrays to %s", numpy_dir)
-    export_numpy("Impact_total", env_result.total, numpy_dir)
-    export_numpy("Impact_manu", env_result.manufacturing, numpy_dir)
-    export_numpy("Impact_use", env_result.use, numpy_dir)
-    export_numpy("fault_cause", env_result.fault_cause, numpy_dir)
-    export_numpy("RU_age", env_result.ru_age, numpy_dir)
-
-    logger.info("Done. Results in %s", config.output.lca_dir)
     return 0
 
 
